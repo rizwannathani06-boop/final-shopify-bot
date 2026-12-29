@@ -1,0 +1,38 @@
+{
+  "project_url": "https://claude.ai/project/01a13f89-4a18-7032-8f46-2a732cd46b71",
+  "batch_folder": "C:\\Users\\my laptop\\Desktop\\claude AU SEO creation - Cursor\\split",
+  "images_root": "C:\\Users\\my laptop\\Desktop\\Claude AU ebay scrap - Copy\\images",
+  "template_csv": "template_header.csv",
+  "calculator_file": "sample calculator.xlsx",
+  "output_csv": "products_output.csv",
+  "debug_port": 9222,
+  "desktop_port": 9333,
+  "desktop_project": "P&P Website Ecommerce",
+  "new_chat_per_batch": true,
+  "required_columns": [
+    5,
+    44,
+    45,
+    49,
+    50
+  ],
+  "claude_model": "Haiku 5.5",
+  "claude_effort": "Low",
+  "local_model": "haiku",
+  "local_image_size": 800,
+  "local_workers": 5,
+  "local_max_products": 0,
+  "local_upload_threads": 4, "local_uploaders": 5,
+  "first_prompt": "give me SEO optimized columns for each products",
+  "image_message": "these are image",
+  "next_message": "next",
+  "vendor": "Pretty and Practical",
+  "blank_columns": [
+    21,
+    31,
+    37
+  ],
+  "max_products": 0,
+  "only_batches": [],
+  "resume_chat_url": ""
+}

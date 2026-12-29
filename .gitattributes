@@ -1,0 +1,2 @@
+# Keep every file exactly as it is on the PC. Batch files break without Windows line endings.
+* -text

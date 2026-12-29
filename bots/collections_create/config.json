@@ -1,0 +1,9 @@
+{
+  "collections_url": "https://admin.shopify.com/store/7bc63c/collections",
+  "claude_project": "write collections details",
+  "menu_file": "collections/collections_menu.xlsx",
+  "status_sheet": "Collection Status",
+  "menu_sheet": "Collections Menu",
+  "types_column": "Product Types (condition: type equals any)",
+  "max_collections": 0
+}

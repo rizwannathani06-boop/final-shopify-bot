@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AU Shopify Automation</title>
+  <link rel="stylesheet" href="/style.css?v=26">
+</head>
+<body>
+  <div class="collection-top">
+    <button class="btn primary lg" id="collectionRunBtn" type="button">Collection Making and Uploading</button>
+    <span class="collection-note" id="collectionRunNote"></span>
+    <button class="btn primary lg" id="mappingRunBtn" type="button">Set Collection Mapping</button>
+    <span class="collection-note" id="mappingRunNote"></span>
+    <div class="collection-types" id="menuPendingCounts" title="Rows whose Status is Pending in New Product Types and New Collections">
+      <div><b id="newTypeCountNum">–</b><span>new product type</span></div>
+      <div><b id="newCollectionCountNum">–</b><span>new collection</span></div>
+    </div>
+  </div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">AU</div>
+        <div>
+          <h1>Shopify Automation</h1>
+          <p>Product pipeline</p>
+        </div>
+      </div>
+      <div class="mode-switch" id="modeSwitch">
+        <div class="nav-title">Run mode</div>
+        <div class="mode-row">
+          <button type="button" class="mode-btn on" id="modeManual">Manual</button>
+          <button type="button" class="mode-btn" id="modeAuto">Auto</button>
+        </div>
+        <button type="button" class="mode-btn big-file-btn" id="bigFileBtn">Big file</button>
+      </div>
+      <div class="nav-title">Workflow</div>
+      <nav class="nav" id="nav"></nav>
+      <div class="nav-title">Shopify</div>
+      <nav class="nav shop-nav" id="shopNav"></nav>
+      <div class="side-foot">
+        <span class="conn" id="conn"><i></i><span id="connText">Connecting...</span></span>
+        <div class="credit">Made by <b>RN</b></div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="job-info">
+          <div class="eyebrow">Current job</div>
+          <div class="job-name" id="curJob">-</div>
+          <div class="job-path" id="jobPath"></div>
+        </div>
+        <div class="top-actions">
+          <div class="master-total" id="masterTotal" title="Live count of products in the master file">
+            <b id="masterTotalCount">–</b>
+            <span>products</span>
+          </div>
+          <select id="jobSelect" title="Switch between jobs. Every job keeps its own files."></select>
+          <button class="btn ghost" id="masterBtn">Master files</button>
+          <button class="btn ghost" id="jobsBtn">All jobs</button>
+          <button class="btn ghost" id="openJob">Open job folder</button>
+          <button class="btn primary" id="newJobBtn">New job</button>
+        </div>
+      </header>
+
+      <div class="board" id="board">
+      <div class="auto-bar hidden" id="autoBar">
+        <div class="auto-bar-text"><b>Big file</b> <span id="autoBarText"></span></div>
+        <div class="auto-actions">
+          <label class="group-pick" title="Product Scrap for all of them, then one Fix Image Names for all, then Split, SEO and Inventory section by section">Sections at a time
+            <select id="groupSize"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+          </label>
+          <button class="btn sm ghost" id="barResume" type="button">Resume</button>
+          <button class="btn sm primary" id="barContinue" type="button">Continue</button>
+          <button class="btn sm stop" id="barPause" type="button">Pause</button>
+        </div>
+        <div class="round-grid hidden" id="roundGrid"></div>
+      </div>
+      <section class="auto-panel hidden" id="autoPanel">
+        <div class="auto-head">
+          <div>
+            <div class="eyebrow">Big file</div>
+            <h2>Auto run</h2>
+          </div>
+          <p>The file is split into 100s in Manual and Auto. Select Auto at the top to run the cycle. Tick a step to include it. Unticked steps are skipped. Auto on a step runs it. Manual on a step waits until you finish it and click Continue. SEO still uses batches of 10, so tick Split Sheets with SEO. Each 100 keeps its own scrape, batches, SEO and inventory files in auto/output/section_001.</p>
+        </div>
+        <div class="drop" id="autoDrop">
+          <b>Upload the big file</b> or drag it here
+          <small>Excel file. A file of 1000 products becomes 10 sections of 100.</small>
+          <input type="file" hidden id="autoFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        </div>
+        <p class="auto-file" id="autoFileInfo">No file uploaded yet.</p>
+        <div class="auto-qty">
+          <label>Product Scrap: only products with QTY more than <input type="number" id="autoMinQty" min="0" step="1" value="4"></label>
+          <button class="btn sm ghost" id="autoQtyApply" type="button">Apply to the next sections</button>
+          <small id="autoQtyInfo">Used when the big file is split. Default 4.</small>
+        </div>
+        <div class="auto-steps" id="autoSteps">
+          <div class="auto-step" data-step="scrape"><label><input type="checkbox" class="step-on" checked> Product Scrap</label><span class="step-mode"><label><input type="radio" name="mode-scrape" value="auto" checked> Auto</label><label><input type="radio" name="mode-scrape" value="manual"> Manual</label></span></div>
+          <div class="auto-step" data-step="names"><label><input type="checkbox" class="step-on"> Fix Image Names</label><span class="step-mode"><label><input type="radio" name="mode-names" value="auto" checked> Auto</label><label><input type="radio" name="mode-names" value="manual"> Manual</label></span></div>
+          <div class="auto-step" data-step="split"><label><input type="checkbox" class="step-on" checked> Split Sheets <span class="fmeta">batches of 10</span></label><span class="step-mode"><label><input type="radio" name="mode-split" value="auto" checked> Auto</label><label><input type="radio" name="mode-split" value="manual"> Manual</label></span></div>
+          <div class="auto-step" data-step="seo"><label><input type="checkbox" class="step-on" checked> SEO</label><span class="step-mode"><label><input type="radio" name="mode-seo" value="auto" checked> Auto</label><label><input type="radio" name="mode-seo" value="manual"> Manual</label></span></div>
+          <div class="auto-step" data-step="inventory"><label><input type="checkbox" class="step-on"> Inventory Update</label><span class="step-mode"><label><input type="radio" name="mode-inventory" value="auto" checked> Auto</label><label><input type="radio" name="mode-inventory" value="manual"> Manual</label></span></div>
+          <div class="auto-step" data-step="images"><label><input type="checkbox" class="step-on"> Image Generation</label><span class="step-mode"><label><input type="radio" name="mode-images" value="auto" checked> Auto</label><label><input type="radio" name="mode-images" value="manual"> Manual</label></span></div>
+          <div class="auto-step" data-step="reviewwrite"><label><input type="checkbox" class="step-on"> Review writing</label><span class="step-mode"><label><input type="radio" name="mode-reviewwrite" value="auto" checked> Auto</label><label><input type="radio" name="mode-reviewwrite" value="manual"> Manual</label></span></div>
+          <div class="auto-step" data-step="reviews"><label><input type="checkbox" class="step-on"> Reviews Allocation <span class="fmeta">random counts</span></label><span class="step-mode"><label><input type="radio" name="mode-reviews" value="auto" checked> Auto</label><label><input type="radio" name="mode-reviews" value="manual"> Manual</label></span></div>
+        </div>
+        <div class="auto-actions">
+          <button class="btn ghost" id="autoNext" type="button">Next 100</button>
+          <button class="btn primary" id="autoStart" type="button">Start auto</button>
+          <button class="btn primary" id="autoContinue" type="button">Continue</button>
+          <button class="btn ghost" id="autoResume" type="button">Resume</button>
+          <button class="btn stop" id="autoStop" type="button">Pause</button>
+        </div>
+        <p class="auto-status" id="autoStatus"></p>
+      </section>
+
+      <div class="pending-corner" id="reviewPending" title="Product types that still need a folder in collections reviews">
+        <span class="eyebrow">Review folders pending</span>
+        <b id="reviewPendingCount">–</b>
+        <span class="pending-sub" id="reviewPendingSub">Scanning types</span>
+        <button class="btn sm ghost" id="reviewPendingOpen" type="button">Open file</button>
+      </div>
+
+      <div class="elsewhere hidden" id="elsewhere"></div>
+
+      <main class="views" id="views"></main>
+      <section class="views hidden" id="skuView">
+        <div class="view" id="skuPage">
+          <div class="view-head">
+            <div class="title">
+              <div class="num">0</div>
+              <div>
+                <div class="eyebrow">Before Product Scrap</div>
+                <h2>SKU Allocation</h2>
+                <p>Paste Amazon or eBay product links, or upload an Excel file of links. The page reads the ASIN or the eBay item id, cuts that id in half, and writes the second half first. A 10-character ASIN uses the last 5 then the first 5. A 12-digit eBay id uses the last 6 then the first 6. The prefix starts as PNP and can be changed. Every SKU ends with -New. The file is placed in Product Scrap as SKU and product link.</p>
+              </div>
+            </div>
+            <div class="head-actions">
+              <button class="btn ghost lg" id="skuUseScrape" type="button">Use in Product Scrap</button>
+              <button class="btn primary lg" id="skuCreate" type="button">Create SKUs</button>
+            </div>
+          </div>
+          <section class="panel">
+            <div class="panel-title"><h3>Prefix</h3><span class="sub">Default is PNP. You can change it before creating the file.</span></div>
+            <div class="opt-grid sku-prefix-grid">
+              <label>Prefix<input class="gsearch" id="skuPrefix" type="text" value="PNP" maxlength="24" spellcheck="false"></label>
+            </div>
+            <p class="sku-sample" id="skuSample">Amazon B0CTWHSSM8 becomes PNP-HSSM8B0CTW-New. eBay 176289062048 becomes PNP-062048176289-New.</p>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><h3>Product links</h3><span class="sub">Upload an Excel file, or paste one link per line</span></div>
+            <div class="drop" id="skuDrop">
+              <b>Upload an Excel file</b> or drag it here
+              <small>Excel (.xlsx) or CSV. A column named Link is used. Otherwise every Amazon or eBay link in the sheet is read.</small>
+              <input type="file" hidden id="skuFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+            </div>
+            <textarea class="sku-links" id="skuLinks" placeholder="https://www.amazon.com.au/.../dp/B0CTWHSSM8/&#10;https://www.ebay.com.au/itm/176289062048"></textarea>
+            <p class="sku-live" id="skuLive"></p>
+          </section>
+          <section class="panel">
+            <div class="panel-title">
+              <h3>Created file</h3>
+              <div class="acts"><button class="btn sm ghost" id="skuOpenFile" type="button">Open file</button></div>
+            </div>
+            <ul class="files" id="skuOutput"></ul>
+            <div id="skuResult"></div>
+          </section>
+        </div>
+      </section>
+      <section class="views hidden" id="stockView">
+        <div class="view" id="stockPage">
+          <div class="view-head">
+            <div class="title">
+              <div class="num">S</div>
+              <div>
+                <div class="eyebrow">Shopify stock (all jobs)</div>
+                <h2>Inventory Update</h2>
+                <p>Choose the vendor, upload a file with SKU and QTY, and set the ranges. Submit finds each SKU in master\products_master.csv, takes its handle and title, turns the QTY into the On hand (new) value with the ranges, and writes the Stock Update template file.</p>
+              </div>
+            </div>
+            <div class="head-actions">
+              <button class="btn primary lg" id="stockSubmit" type="button">Submit</button>
+            </div>
+          </div>
+          <section class="panel">
+            <div class="panel-title"><h3>Vendor</h3><span class="sub">Each vendor keeps its own ranges</span></div>
+            <div class="count-options stock-vendors" id="stockVendors"></div>
+            <p class="empty" id="stockVendorNote"></p>
+            <label class="mix-toggle" id="stockZeroRow"><input type="checkbox" id="stockZero" checked> Costway SKUs in products_master.csv (COW-...-New) that are not in the uploaded file get On hand (new) 0</label>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><h3>SKU and QTY file</h3><span class="sub">Column A SKU, column B QTY</span></div>
+            <div class="drop" id="stockDrop">
+              <b>Upload the file</b> or drag it here
+              <small>Excel (.xlsx) or CSV. Columns named SKU and QTY are used. Otherwise column A is the SKU and column B is the QTY.</small>
+              <input type="file" hidden id="stockFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+            </div>
+            <ul class="files" id="stockInput"></ul>
+          </section>
+          <section class="panel">
+            <div class="panel-title">
+              <h3>Ranges</h3>
+              <div class="acts">
+                <button class="btn sm ghost" id="stockReset" type="button">Default ranges</button>
+                <button class="btn sm ghost" id="stockSaveRules" type="button">Save ranges</button>
+              </div>
+            </div>
+            <p class="empty">From is included, To is not. So From 5 To 10 covers QTY 5 to 9, and QTY 10 goes to the next range. Leave To empty for no upper limit. Divide by 2 gives half, rounded down.</p>
+            <table class="jobs stock-rules">
+              <thead><tr><th>QTY from</th><th>QTY to</th><th>Then</th><th>Value</th><th></th></tr></thead>
+              <tbody id="stockRules"></tbody>
+            </table>
+            <div class="input-row"><button class="btn sm ghost" id="stockAddRule" type="button">+ Add more</button></div>
+          </section>
+          <section class="panel">
+            <div class="panel-title">
+              <h3>Output file</h3>
+              <div class="acts"><button class="btn sm ghost" id="stockOpenFolder" type="button">Open folder</button></div>
+            </div>
+            <ul class="files" id="stockOutput"></ul>
+            <div id="stockResult"></div>
+          </section>
+        </div>
+      </section>
+      <section class="views hidden" id="reviewsView">
+          <div class="view" id="reviewPage">
+          <div class="view-head">
+            <div class="title">
+              <div class="num">4+</div>
+              <div>
+                <div class="eyebrow">After Inventory Update</div>
+                <h2>Reviews Allocation</h2>
+                <p>Set an average range and choose one review-count option. Start gives every product its own count and its own average. A folder with fewer reviews is handled on its own. Nothing opens until you click Open.</p>
+              </div>
+            </div>
+            <div class="head-actions">
+              <button class="btn ghost lg" id="openOutputBtn" type="button">Open output file</button>
+              <button class="btn ghost lg" id="openPlanBtn" type="button">Open rating plan</button>
+              <button class="btn primary lg" id="reviewStartBtn" type="button">Start</button>
+            </div>
+          </div>
+          <section class="panel hidden" id="reviewProgress">
+            <div class="panel-title"><h3>Progress</h3><span class="sub" id="reviewTimes"></span></div>
+            <div class="progress"><i id="reviewBar"></i></div>
+            <div class="stats">
+              <div class="stat"><div class="v" id="reviewDone">0</div><div class="l">Completed</div></div>
+              <div class="stat"><div class="v" id="reviewLeft">0</div><div class="l">Remaining</div></div>
+              <div class="stat"><div class="v" id="reviewTotal">0</div><div class="l">Total products</div></div>
+              <div class="stat"><div class="v" id="reviewPct">0%</div><div class="l">Time left: <span id="reviewEta">-</span></div></div>
+            </div>
+            <div class="now" id="reviewNow"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><h3>Input file</h3><span class="sub">Product sheet with URL handle, SKU and Type</span></div>
+            <div class="drop" id="reviewDrop">
+              <b>Choose a product file</b> or drag it here
+              <small>CSV or Excel (.csv, .xlsx). One file at a time.</small>
+            </div>
+            <input type="file" hidden id="reviewFile" accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+            <div class="input-row" id="reviewPrevRow">
+              <button class="btn sm ghost" id="useSeoOutput" type="button">Use products_output.csv from Step 3</button>
+            </div>
+            <ul class="files" id="reviewInputFile"></ul>
+          </section>
+          <section class="panel">
+            <div class="panel-title">
+              <h3>Output file</h3>
+              <div class="acts"><button class="btn sm ghost" id="openOutputBtn2" type="button">Open file</button></div>
+            </div>
+            <ul class="files" id="reviewOutputFile"></ul>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><h3>Average rating</h3><span class="sub">Each product gets a different average inside this range</span></div>
+            <div class="opt-grid avg-grid">
+              <label>From<input class="gsearch" id="avgFrom" type="number" min="4" max="5" step="0.1" value="4.1"></label>
+              <label>To<input class="gsearch" id="avgTo" type="number" min="4" max="5" step="0.1" value="5"></label>
+            </div>
+            <div class="panel-title count-head"><h3>Review count</h3><span class="sub">Choose one. Every option stays under 90</span></div>
+            <div class="count-options" id="countOptions">
+              <label><input type="radio" name="countOption" value="10-20"> 10 – 20</label>
+              <label><input type="radio" name="countOption" value="10-30"> 10 – 30</label>
+              <label><input type="radio" name="countOption" value="10-40"> 10 – 40</label>
+              <label><input type="radio" name="countOption" value="10-50"> 10 – 50</label>
+              <label><input type="radio" name="countOption" value="20-40"> 20 – 40</label>
+              <label><input type="radio" name="countOption" value="20-50" checked> 20 – 50</label>
+              <label><input type="radio" name="countOption" value="30-50"> 30 – 50</label>
+              <label><input type="radio" name="countOption" value="20-60"> 20 – 60</label>
+              <label><input type="radio" name="countOption" value="40-80"> 40 – 80</label>
+              <label><input type="radio" name="countOption" value="50-89"> 50 – 89</label>
+            </div>
+            <p class="empty" id="reviewMixHint"></p>
+            <p class="empty">About 30% of products get a middle count, such as 23 or 38. The rest stay 10 apart, such as 20, 30 and 40. A folder with fewer reviews is lowered on its own.</p>
+          </section>
+          <section class="panel">
+            <div class="panel-title">
+              <h3>Pending collection folders</h3>
+              <div class="acts"><button class="btn sm ghost" id="openPendingBtn" type="button">Open file</button></div>
+            </div>
+            <div id="pendingSummary" class="empty">Scanning the product types.</div>
+          </section>
+        </div>
+      </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-back hidden" id="modalBack">
+    <div class="modal" id="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button class="icon-btn" id="modalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="lightbox hidden" id="lightbox"><img id="lightboxImg" alt=""><p id="lightboxName"></p></div>
+  <div class="toasts" id="toasts"></div>
+
+  <script src="/app.js?v=30"></script>
+</body>
+</html>

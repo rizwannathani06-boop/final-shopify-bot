@@ -1,0 +1,39 @@
+# Only the bot itself goes to GitHub. Everything in this folder is ignored
+# unless it is listed here, so job data, images and master files stay on the PC.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/bots/
+!/dashboard/
+!/Claude Project Files/
+!/Claude Project Instructions.txt
+!/master_store.py
+!/setup_paths.py
+!/requirements.txt
+!/Setup.bat
+!/find_python.bat
+!/Start Dashboard.bat
+!/Shopify Taxonomy.xlsx
+!/input template for reviews.csv
+!/output template for reviews.csv
+
+# Keys
+.env
+**/.env
+file.env
+
+# Browser profiles hold signed-in accounts
+bot_data/
+chrome-profile/
+browser_profiles/
+
+# Made while the bots run
+__pycache__/
+*.pyc
+*.log
+bot_log.txt
+debug/
+input/
+output/
+~$*

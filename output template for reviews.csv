@@ -1,0 +1,2 @@
+title,body,rating,review_date,reviewer_name,product_id,product_handle
+Great Product!,"This review body has a comma in it, so it is wrapped in quotes to avoid messing up the CSV.",5,10/28/2026,John Smith,,not-a-real-product-handle-so-this-review-wont-import
