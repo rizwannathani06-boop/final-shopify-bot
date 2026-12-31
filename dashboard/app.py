@@ -4369,6 +4369,17 @@ def _backfill_masters():
 
 threading.Thread(target=_backfill_masters, name="master-backfill", daemon=True).start()
 
+
+def _start_drive_backup():
+    try:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        import drive_backup
+        drive_backup.start()
+    except Exception as error:
+        print(f"Drive backup did not start: {error}")
+
+
 class NoCacheStatic(StaticFiles):
     """The page stays open for hours, so the browser must not keep an old app.js."""
 
@@ -4385,6 +4396,7 @@ if __name__ == "__main__":
     import uvicorn
     import webbrowser
 
+    _start_drive_backup()
     port = int(os.environ.get("DASHBOARD_PORT", 8000))
     threading.Timer(1.5, lambda: webbrowser.open(f"http://localhost:{port}")).start()
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
